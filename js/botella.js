@@ -147,7 +147,7 @@ function materialVidrio() {
     ior: 1.5,
     clearcoat: 1,
     clearcoatRoughness: 0.05,
-    envMapIntensity: 1.6,
+    envMapIntensity: 1.25, // reflejos del estudio (bajados de 1.6: en pantallas OLED como la del iPhone se veían quemados)
     // Tinte del vidrio: la luz que lo atraviesa se tiñe apenas de verde agua,
     // como el vidrio real de botella. Así el cuello vacío se lee como vidrio y no como hueco negro.
     attenuationColor: new THREE.Color('#bfe8dc'),

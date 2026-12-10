@@ -26,9 +26,18 @@ await Promise.race([
   new Promise((listo) => setTimeout(listo, 3000)),
 ]);
 
+// ---------- Interruptores de diagnóstico ----------
+// Se activan agregando "?algo" al final de la dirección, por ejemplo:
+//   .../kola-landing/?sinbrillo     o varios a la vez:   ?sin3d   ?sinaa&sinentorno
+// Sirven para depurar POR ELIMINACIÓN: apagas una pieza a la vez y miras si el problema se va.
+const diag = new URLSearchParams(location.search);
+
 // ---------- 1. Renderer ----------
 const canvas = document.getElementById('escena');
-const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+// Con "?sin3d" escondemos el lienzo entero: si el problema sigue, NO es del 3D.
+if (diag.has('sin3d')) canvas.style.display = 'none';
+// antialias suaviza los bordes "en escalera". Con "?sinaa" lo apagamos (sospechoso 5).
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: !diag.has('sinaa') });
 // En pantallas retina el pixelRatio es 2 o 3. Lo limitamos a 2:
 // a 3 el celular dibuja más del doble de píxeles y se calienta, casi sin diferencia visible.
 renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
@@ -43,7 +52,9 @@ escena.background = new THREE.Color('#07070a');
 // Reflejos de estudio: RoomEnvironment es una "habitación" con paneles de luz
 // generada por código (no se descarga nada). El vidrio la refleja y por eso parece real.
 const pmrem = new THREE.PMREMGenerator(renderer);
-escena.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+// Con "?sinentorno" no hay reflejos de estudio (sospechoso 6: se calcula con texturas especiales
+// de "medio flotante" que algunos teléfonos manejan distinto).
+if (!diag.has('sinentorno')) escena.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
 
 // Brillo de fondo: un plano detrás de las botellas con un degradado circular BLANCO.
 // Lo teñimos con material.color, así cambiar de sabor es solo cambiar un color
@@ -64,7 +75,7 @@ function crearBrillo() {
 }
 const brillo = new THREE.Mesh(
   new THREE.PlaneGeometry(7, 7),
-  new THREE.MeshBasicMaterial({ map: crearBrillo(), color: SABORES[0].acento, transparent: true, opacity: 0.55, depthWrite: false }),
+  new THREE.MeshBasicMaterial({ map: crearBrillo(), color: SABORES[0].acento, transparent: true, opacity: 0.45, depthWrite: false }),
 );
 brillo.position.z = -2.5;
 escena.add(brillo);
@@ -72,9 +83,9 @@ escena.add(brillo);
 // Luces: un brillo en el borde aparece cuando la luz llega "rozando". Por eso hay
 // dos contraluces (atrás a la izquierda y atrás a la derecha): cada una dibuja
 // una línea de luz en un costado. Más una luz suave de frente.
-const contraluzIzq = new THREE.DirectionalLight('#ffffff', 3);
+const contraluzIzq = new THREE.DirectionalLight('#ffffff', 2.4);
 contraluzIzq.position.set(-3, 2, -3);
-const contraluzDer = new THREE.DirectionalLight('#ffffff', 3);
+const contraluzDer = new THREE.DirectionalLight('#ffffff', 2.4);
 contraluzDer.position.set(3, 2, -3);
 const frente = new THREE.DirectionalLight('#ffffff', 0.6);
 frente.position.set(2, 1, 4);
@@ -91,11 +102,7 @@ camara.position.set(0, -0.45, 7);
 const grupo = new THREE.Group();
 escena.add(grupo);
 
-// ---------- Interruptores de diagnóstico ----------
-// Se activan agregando "?algo" al final de la dirección, por ejemplo:
-//   .../kola-landing/?sinbrillo
-// Sirven para depurar POR ELIMINACIÓN: apagas una pieza a la vez y miras si el problema se va.
-const diag = new URLSearchParams(location.search);
+// Más interruptores de diagnóstico (el objeto "diag" se creó arriba, junto al renderer)
 if (diag.has('sinbrillo')) brillo.visible = false;                 // sospechoso 1: el degradado del fondo
 if (diag.has('sintonos')) renderer.toneMapping = THREE.NoToneMapping; // sospechoso 2: el tone mapping
 if (diag.has('res1')) renderer.setPixelRatio(1);                    // sospechoso 3: la resolución
@@ -165,6 +172,7 @@ ajustarTamano();
 // 4. La historia: el scroll manda
 // =========================================================
 const historia = document.getElementById('historia');
+const portada = document.querySelector('.portada');
 const capitulos = [...document.querySelectorAll('.capitulo')];
 const puntos = [...document.querySelectorAll('.puntos li')];
 const reducirMovimiento = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -219,6 +227,12 @@ function dibujar(ahora) {
   const t = reloj.getElapsed();
 
   const p = progresoHistoria();
+
+  // El título de la portada se desvanece y sube un poco mientras bajas, en la primera
+  // cuarta parte de pantalla de scroll. Así se va antes de pasar "por encima" de la botella.
+  const salidaPortada = THREE.MathUtils.clamp(window.scrollY / (window.innerHeight * 0.25), 0, 1);
+  portada.style.opacity = String(1 - salidaPortada);
+  portada.style.transform = reducirMovimiento ? '' : `translateY(${-salidaPortada * 40}px)`;
   irACapitulo(Math.min(3, Math.floor(p * 4)));
 
   // Giro: una vuelta completa a lo largo de toda la historia. Cada capítulo cambia
