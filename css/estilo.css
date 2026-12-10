@@ -31,9 +31,17 @@ body {
 /* El lienzo 3D ocupa toda la pantalla y se queda quieto detrás del contenido */
 #escena {
   position: fixed;
-  inset: 0;
+  top: 0;
+  left: 0;
   width: 100%;
-  height: 100%;
+  /* Alto de pantalla en celulares: hay 3 medidas.
+     svh = con las barras del navegador visibles (lo más chico)
+     lvh = con las barras escondidas (lo más grande)
+     dvh = cambia en vivo mientras las barras aparecen y desaparecen
+     El lienzo usa lvh: así NO cambia de tamaño al hacer scroll y la botella no "salta".
+     La primera línea es el respaldo para navegadores viejos que no conocen lvh. */
+  height: 100vh;
+  height: 100lvh;
   display: block;
 }
 
@@ -50,7 +58,8 @@ header, main { position: relative; z-index: 1; }
 }
 
 .portada {
-  min-height: 100vh;               /* una pantalla de alto */
+  min-height: 100vh;               /* una pantalla de alto (respaldo) */
+  min-height: 100svh;              /* svh: el texto nunca queda tapado por las barras de Safari */
   display: flex;
   flex-direction: column;
   justify-content: flex-end;       /* el texto abajo, la botella en el centro */
@@ -95,6 +104,7 @@ header, main { position: relative; z-index: 1; }
   position: sticky;            /* se queda pegado arriba mientras su sección pasa */
   top: 0;
   height: 100vh;
+  height: 100svh;              /* el texto pegado siempre queda dentro de lo visible */
   pointer-events: none;
 }
 

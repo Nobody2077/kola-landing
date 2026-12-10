@@ -106,9 +106,18 @@ let esCelular = false;
 const tanMitadFov = Math.tan(THREE.MathUtils.degToRad(30 / 2));
 let altoVisible = 0;
 
+// Medimos el LIENZO, no la ventana. El lienzo mide 100lvh (ver estilo.css): no cambia cuando
+// Safari esconde o muestra sus barras al hacer scroll. Si usáramos window.innerHeight,
+// la cámara se recalcularía a mitad del scroll y la botella daría un "saltito" de tamaño.
+let anchoAnterior = 0;
+let altoAnterior = 0;
+
 function ajustarTamano() {
-  const ancho = window.innerWidth;
-  const alto = window.innerHeight;
+  const ancho = canvas.clientWidth;
+  const alto = canvas.clientHeight;
+  if (ancho === anchoAnterior && alto === altoAnterior) return; // nada cambió de verdad
+  anchoAnterior = ancho;
+  altoAnterior = alto;
   renderer.setSize(ancho, alto, false);
   camara.aspect = ancho / alto;
   // MISMA regla que el CSS (max-aspect-ratio: 4/5): si son distintas, el texto
@@ -212,7 +221,7 @@ function dibujar(ahora) {
   grupo.position.x = esCelular ? 0 : f * 0.9;
   // En vertical subimos la botella un 7.5 % del alto visible: deja la parte de abajo para el texto
   grupo.position.y = esCelular ? altoVisible * 0.075 : 0;
-  grupo.scale.setScalar(1 - f * (esCelular ? 0.2 : 0.12));
+  grupo.scale.setScalar(1 - f * (esCelular ? 0.28 : 0.12));
 
   // Inclinación hacia el mouse (muy sutil: unos pocos grados)
   if (!reducirMovimiento) {
