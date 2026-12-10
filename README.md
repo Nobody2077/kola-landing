@@ -1,13 +1,52 @@
 # Kola · Landing de producto 3D con scroll
 
-**[Ver la demo en vivo](https://nobody2077.github.io/kola-landing/)**
+**[Ver la demo en vivo →](https://nobody2077.github.io/kola-landing/)**
 
-Demo 1 del portafolio web. Es una página de una bebida inventada (Kola) donde una botellita de vidrio en 3D
-gira y cambia de sabor mientras haces scroll.
+Landing page inmersiva de una bebida inventada (Kola). Una botellita de vidrio en 3D tiempo real gira y cambia de
+sabor mientras haces scroll; al final aparecen los tres sabores juntos.
 
-- **Tecnología:** HTML + CSS + JavaScript sin frameworks. **Three.js** para el 3D, cargado desde un CDN, así que
-  no hay que instalar nada.
-- **Reglas de diseño:** [DISEÑO.md](DISEÑO.md).
+![Final: las tres botellas de Kola con el llamado a la acción](docs/capturas/pc_4final.jpg)
+
+## Responsive: computadora, tablet y celular
+
+El diseño se acomoda según la **forma** de la pantalla. En horizontal, el texto va a la izquierda y la botella al
+centro. En vertical, la botella va arriba y el texto abajo, con tamaños que crecen con la pantalla. Se probó en
+navegadores de escritorio, en una tablet Android y en un iPhone 13.
+
+![La misma página en computadora, tablet y celular](docs/capturas/responsive.jpg)
+
+## El recorrido
+
+| Portada | 01 · Original |
+|---|---|
+| ![Portada](docs/capturas/pc_0portada.jpg) | ![Original](docs/capturas/pc_1original.jpg) |
+
+| 02 · Lima | 03 · Berry |
+|---|---|
+| ![Lima](docs/capturas/pc_2lima.jpg) | ![Berry](docs/capturas/pc_3berry.jpg) |
+
+## Qué tiene
+
+- **Botella hecha con código**, sin modelos descargados. Su silueta es un perfil de puntos que `LatheGeometry`
+  gira 360°.
+- **Vidrio físico:** transmisión, refracción, grosor, tinte y barniz, con reflejos de estudio.
+- **Gotas de condensación** como *normal map* generado por código, también sobre la etiqueta.
+- **Etiqueta por sabor** dibujada en un `<canvas>`, más burbujas con `InstancedMesh`.
+- **Scrollytelling:** sección *sticky* de 400vh dividida en 4 capítulos. El progreso del scroll (de 0 a 1) controla
+  el giro, el sabor, el color del fondo y la entrada de las otras dos botellas.
+- **Animaciones de interfaz** cortas, con curva ease-out, animando solo `transform` y `opacity`.
+- **Respeta "reducir movimiento"** del sistema.
+- **Inclinación hacia el mouse** en computadora.
+- **Pensada para celulares:**
+  - el lienzo usa `lvh` y los textos `svh`, así la botella no salta cuando Safari esconde sus barras;
+  - la resolución se limita a 2×.
+
+Las reglas visuales (paleta, tipografía, espaciado y movimiento) están en [DISEÑO.md](DISEÑO.md).
+
+## Tecnología
+
+HTML, CSS y JavaScript **sin frameworks ni compilación**. Three.js 0.187 se carga desde un CDN con un *import
+map*. Publicada con GitHub Pages.
 
 ## Cómo verla en tu PC
 
@@ -19,28 +58,42 @@ cd kola-landing
 npx serve .
 ```
 
-Después abre la dirección que te muestra (por ejemplo http://localhost:3000).
+O en VS Code, con la extensión **Live Server**: clic derecho en `index.html` → *Open with Live Server*.
 
-Otra opción: en VS Code, instala la extensión **Live Server** y haz clic derecho en `index.html` → *Open with
-Live Server*.
+### Modo diagnóstico
+
+Si agregas parámetros a la dirección, puedes apagar piezas para depurar en un dispositivo:
+
+| Parámetro | Qué apaga |
+|---|---|
+| `?sin3d` | todo el lienzo 3D |
+| `?sinbrillo` | el degradado de fondo |
+| `?sinvidrio` | el vidrio con transmisión |
+| `?sinentorno` | los reflejos de estudio |
+| `?sintonos` | el tone mapping |
+| `?sinaa` | el antialias |
+| `?res1` | baja la resolución a 1× |
+
+Por ejemplo: `https://nobody2077.github.io/kola-landing/?sin3d`.
 
 ## Archivos
 
 ```
 kola-landing/
 ├── index.html        estructura de la página
-├── css/estilo.css    colores, tipografía y diseño
-├── js/main.js        escena 3D: cámara, luces y bucle de dibujo
-├── js/botella.js     construye la botella, el líquido y la tapa
-├── DISEÑO.md         reglas de diseño
-└── README.md         este archivo
+├── css/estilo.css    colores, tipografía, responsive y transiciones
+├── js/main.js        escena 3D, cámara, luces y coreografía del scroll
+├── js/botella.js     botella, líquido, etiqueta, gotas y burbujas
+├── docs/capturas/    capturas del README
+└── DISEÑO.md         reglas de diseño
 ```
 
-## DÓNDE NOS QUEDAMOS
+## Estado
 
-- [x] Paso 1: carpeta + DISEÑO.md
-- [x] Paso 2: botella retro de vidrio con líquido, tapa y luz de contorno
-- [x] Paso 3: gotas de condensación (normal map), etiqueta por sabor, burbujas y brillo del líquido
-- [x] Paso 4: scroll con sección sticky, 4 capítulos, textos, puntos e inclinación con el mouse
-- [x] Paso 5: final con las 3 botellas + botón (revisado en 1440×900 y 390×844, consola sin errores)
-- [ ] Paso 6: revisión en computadora y celular → GitHub Pages
+- [x] Botella, materiales, gotas, etiqueta y burbujas
+- [x] Scroll con capítulos y final de las tres botellas
+- [x] Responsive: computadora, tablet y celular, revisado en dispositivos reales
+- [x] Publicada en GitHub Pages
+- [ ] Granulado del fondo que solo aparece en un iPhone 13: queda en investigación con el modo diagnóstico
+
+*Kola es una marca inventada para esta demo de diseño web.*
