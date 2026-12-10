@@ -1,0 +1,220 @@
+/* =========================================================
+   Variables: los valores de DISEÑO.md en un solo lugar.
+   Si cambias un color aquí, cambia en toda la página.
+   ========================================================= */
+:root {
+  --fondo: #07070a;
+  --superficie: #121218;
+  --borde: rgba(255, 255, 255, 0.08);
+  --texto: #f4f1ea;
+  --texto-2: #9a978f;
+  --acento: #ff9a3d;            /* cambia con el sabor (paso 4) */
+
+  --titulo: "Unbounded", system-ui, sans-serif;
+  --cuerpo: "Inter", system-ui, sans-serif;
+
+  --salida: cubic-bezier(0.22, 1, 0.36, 1); /* ease-out: rápido y frena suave */
+}
+
+/* Reinicio mínimo: los navegadores traen márgenes distintos por defecto */
+*, *::before, *::after { box-sizing: border-box; margin: 0; }
+
+html { background: var(--fondo); color-scheme: dark; }
+
+body {
+  font-family: var(--cuerpo);
+  color: var(--texto);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* El lienzo 3D ocupa toda la pantalla y se queda quieto detrás del contenido */
+#escena {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* El contenido va por encima del lienzo */
+header, main { position: relative; z-index: 1; }
+
+.marca {
+  position: fixed;
+  top: 24px;
+  left: 32px;
+  font-family: var(--titulo);
+  font-size: 20px;
+  letter-spacing: -0.02em;
+}
+
+.portada {
+  min-height: 100vh;               /* una pantalla de alto */
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;       /* el texto abajo, la botella en el centro */
+  align-items: center;
+  padding: 0 24px 64px;
+  text-align: center;
+  pointer-events: none;            /* que el texto no tape el lienzo */
+}
+
+.portada h1 {
+  font-family: var(--titulo);
+  font-weight: 700;
+  /* clamp(mínimo, ideal, máximo): crece con la pantalla pero sin pasarse */
+  font-size: clamp(44px, 9vw, 72px);
+  letter-spacing: -0.02em;
+  line-height: 1;
+}
+
+.portada p {
+  margin-top: 16px;
+  color: var(--texto-2);
+  font-size: 16px;
+}
+
+/* "Desliza": una invitación a bajar que flota suave */
+.baja {
+  margin-top: 32px;
+  font-size: 14px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--texto-2);
+  animation: flotar 2s var(--salida) infinite alternate;
+}
+@keyframes flotar { to { transform: translateY(8px); opacity: 0.5; } }
+
+/* =========================================================
+   La historia con scroll
+   ========================================================= */
+.historia { height: 400vh; }   /* 4 pantallas de scroll = 4 capítulos */
+
+.pegajoso {
+  position: sticky;            /* se queda pegado arriba mientras su sección pasa */
+  top: 0;
+  height: 100vh;
+  pointer-events: none;
+}
+
+.capitulo {
+  position: absolute;
+  left: clamp(24px, 8vw, 128px);
+  top: 50%;
+  width: min(360px, 80vw);
+  /* Estado "fuera": invisible y 20 px más abajo, listo para entrar */
+  opacity: 0;
+  transform: translateY(calc(-50% + 20px));
+  /* Al SALIR: 200 ms, sube 20 px y se desvanece (ver .saliendo) */
+  transition: opacity 200ms var(--salida), transform 200ms var(--salida);
+}
+
+.capitulo.saliendo {
+  opacity: 0;
+  transform: translateY(calc(-50% - 20px));
+}
+
+.capitulo.activo {
+  opacity: 1;
+  transform: translateY(-50%);
+  /* Al ENTRAR: espera 150 ms (a que el anterior se vaya) y entra en 300 ms */
+  transition: opacity 300ms var(--salida) 150ms, transform 300ms var(--salida) 150ms;
+  pointer-events: auto;
+}
+
+.etiqueta-sabor {
+  font-size: 14px;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--acento);        /* el único toque de color del bloque */
+  transition: color 600ms var(--salida);
+}
+
+.capitulo h2 {
+  margin-top: 16px;
+  font-family: var(--titulo);
+  font-size: clamp(28px, 4vw, 44px);
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+
+.capitulo p {
+  margin-top: 16px;
+  color: var(--texto-2);
+}
+
+.boton {
+  display: inline-block;
+  margin-top: 32px;
+  padding: 16px 32px;
+  border-radius: 999px;
+  background: var(--texto);
+  color: var(--fondo);
+  font-weight: 500;
+  text-decoration: none;
+  transition: transform 150ms var(--salida), background 150ms var(--salida);
+}
+.boton:hover { transform: translateY(-2px); background: #fff; }
+.boton:active { transform: scale(0.97); }   /* "se hunde" al presionar */
+.boton:focus-visible { outline: 2px solid var(--acento); outline-offset: 4px; }
+
+/* Puntos de progreso a la derecha */
+.puntos {
+  position: absolute;
+  right: clamp(24px, 4vw, 64px);
+  top: 50%;
+  transform: translateY(-50%);
+  display: grid;
+  gap: 16px;
+  padding: 0;
+  list-style: none;
+}
+.puntos li {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--borde);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  transition: transform 300ms var(--salida), background 300ms var(--salida);
+}
+.puntos li.activo {
+  background: var(--acento);
+  border-color: transparent;
+  transform: scale(1.5);
+}
+
+.cierre {
+  min-height: 40vh;
+  display: grid;
+  place-items: center;
+  padding: 64px 24px;
+  color: var(--texto-2);
+  font-size: 14px;
+  text-align: center;
+}
+
+/* Celular: el texto va abajo y la botella queda arriba */
+@media (max-width: 700px) {
+  .capitulo {
+    top: auto;
+    bottom: 48px;
+    left: 24px;
+    right: 24px;
+    width: auto;
+    transform: translateY(20px);
+  }
+  .capitulo.saliendo { transform: translateY(-20px); }
+  .capitulo.activo { transform: none; }
+  /* Los puntos pasan arriba a la derecha, en fila, para no tapar las botellas */
+  .puntos { top: 32px; right: 24px; transform: none; grid-auto-flow: column; gap: 12px; }
+}
+
+/* Si la persona pidió menos movimiento: sin desplazamientos, solo fundidos */
+@media (prefers-reduced-motion: reduce) {
+  .baja { animation: none; }
+  .capitulo, .capitulo.saliendo, .capitulo.activo { transform: translateY(-50%); }
+}
+@media (prefers-reduced-motion: reduce) and (max-width: 700px) {
+  .capitulo, .capitulo.saliendo, .capitulo.activo { transform: none; }
+}

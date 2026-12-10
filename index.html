@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <!-- Sin esta línea, el celular muestra la página "de computadora" achicada -->
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kola · Refresco en botellita de vidrio</title>
+  <meta name="description" content="Kola: tres sabores en botellita de vidrio. Original, Lima y Berry.">
+
+  <!-- Tipografías (ver DISEÑO.md). "preconnect" adelanta la conexión para que carguen antes -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&family=Unbounded:wght@700&display=swap" rel="stylesheet">
+
+  <!-- Ícono de la pestaña (por ahora vacío, para que el navegador no pida /favicon.ico y dé error 404) -->
+  <link rel="icon" href="data:,">
+
+  <link rel="stylesheet" href="css/estilo.css">
+
+  <!-- Import map: le dice al navegador de dónde sacar "three" cuando un archivo escribe
+       import ... from 'three'. La versión está fijada para que una actualización no rompa nada. -->
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"
+    }
+  }
+  </script>
+</head>
+<body>
+  <!-- El lienzo donde Three.js dibuja la botella. Queda fijo detrás de todo. -->
+  <canvas id="escena" aria-hidden="true"></canvas>
+
+  <header class="marca">Kola</header>
+
+  <main>
+    <section class="portada">
+      <h1>Kola</h1>
+      <p>Tres sabores. Una botellita de vidrio.</p>
+      <span class="baja" aria-hidden="true">Desliza</span>
+    </section>
+
+    <!-- LA HISTORIA. Mide 4 pantallas de alto (400vh), pero su contenido está "pegado"
+         (sticky) a la pantalla: mientras bajas, el texto se queda quieto y lo que avanza
+         es el progreso del scroll, de 0 a 1. Con ese número movemos la botella. -->
+    <section class="historia" id="historia">
+      <div class="pegajoso">
+        <!-- Un capítulo por cada 25 % del scroll. Solo uno tiene la clase "activo". -->
+        <article class="capitulo activo" data-sabor="0">
+          <span class="etiqueta-sabor">01 · Original</span>
+          <h2>El clásico,<br>sin vueltas.</h2>
+          <p>Caramelo tostado y burbuja fina. Como la recordabas, pero más fría.</p>
+        </article>
+        <article class="capitulo" data-sabor="1">
+          <span class="etiqueta-sabor">02 · Lima</span>
+          <h2>Ácida.<br>Helada. Directa.</h2>
+          <p>Lima recién exprimida que despierta hasta al lunes.</p>
+        </article>
+        <article class="capitulo" data-sabor="2">
+          <span class="etiqueta-sabor">03 · Berry</span>
+          <h2>Dulce con<br>carácter.</h2>
+          <p>Frutos rojos de verdad, con un final que pica.</p>
+        </article>
+        <article class="capitulo" data-sabor="3">
+          <span class="etiqueta-sabor">La familia</span>
+          <h2>Elige tu<br>Kola.</h2>
+          <p>250 ml en vidrio retornable. Tres sabores, cero excusas.</p>
+          <a class="boton" href="#pedir">Pedir ahora</a>
+        </article>
+
+        <!-- Puntos a la derecha: indican en qué capítulo vas -->
+        <ol class="puntos" aria-hidden="true">
+          <li class="activo"></li><li></li><li></li><li></li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="cierre" id="pedir">
+      <p>Kola es una marca inventada para una demo de diseño web.</p>
+    </section>
+  </main>
+
+  <!-- type="module" permite usar import/export entre archivos -->
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
