@@ -91,6 +91,15 @@ camara.position.set(0, -0.45, 7);
 const grupo = new THREE.Group();
 escena.add(grupo);
 
+// ---------- Interruptores de diagnóstico ----------
+// Se activan agregando "?algo" al final de la dirección, por ejemplo:
+//   .../kola-landing/?sinbrillo
+// Sirven para depurar POR ELIMINACIÓN: apagas una pieza a la vez y miras si el problema se va.
+const diag = new URLSearchParams(location.search);
+if (diag.has('sinbrillo')) brillo.visible = false;                 // sospechoso 1: el degradado del fondo
+if (diag.has('sintonos')) renderer.toneMapping = THREE.NoToneMapping; // sospechoso 2: el tone mapping
+if (diag.has('res1')) renderer.setPixelRatio(1);                    // sospechoso 3: la resolución
+
 const principal = crearBotella(SABORES[0]);
 // Las dos de los costados solo aparecen en el último capítulo
 const izquierda = crearBotella(SABORES[0]);
@@ -98,6 +107,18 @@ const derecha = crearBotella(SABORES[1]);
 izquierda.botella.visible = derecha.botella.visible = false;
 grupo.add(principal.botella, izquierda.botella, derecha.botella);
 const botellas = [principal, izquierda, derecha];
+
+// Sospechoso 4: el vidrio con transmisión (el material más exigente para la tarjeta gráfica).
+// Con "?sinvidrio" lo cambiamos por un vidrio simple semitransparente.
+if (diag.has('sinvidrio')) {
+  grupo.traverse((pieza) => {
+    if (pieza.material && pieza.material.transmission > 0) {
+      pieza.material.transmission = 0;
+      pieza.material.transparent = true;
+      pieza.material.opacity = 0.25;
+    }
+  });
+}
 
 // ---------- Tamaño de pantalla ----------
 let esCelular = false;
