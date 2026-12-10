@@ -101,14 +101,31 @@ const botellas = [principal, izquierda, derecha];
 
 // ---------- Tamaño de pantalla ----------
 let esCelular = false;
+// Cuánto mide (en unidades 3D) lo que la cámara ve de alto a una distancia dada.
+// Sale de la trigonometría del campo de visión: alto = 2 · distancia · tan(fov / 2).
+const tanMitadFov = Math.tan(THREE.MathUtils.degToRad(30 / 2));
+let altoVisible = 0;
+
 function ajustarTamano() {
   const ancho = window.innerWidth;
   const alto = window.innerHeight;
   renderer.setSize(ancho, alto, false);
   camara.aspect = ancho / alto;
+  // MISMA regla que el CSS (max-aspect-ratio: 4/5): si son distintas, el texto
+  // y la botella se acomodan cada uno a su manera y se chocan (lo vimos en la tablet).
   esCelular = camara.aspect < 0.8;
-  // En pantallas angostas alejamos la cámara para que la botella entre completa
-  camara.position.z = esCelular ? 9 : 7;
+  if (esCelular) {
+    // Pantalla vertical: elegimos la distancia para que
+    //  - la botella (≈2.2 de alto) ocupe ~56 % del alto de la pantalla, y
+    //  - las 3 botellas del final (≈2.4 de ancho) quepan a lo ancho.
+    // Nos quedamos con la MÁS lejana de las dos, para que se cumplan ambas.
+    const porAlto = 2.2 / (0.56 * 2 * tanMitadFov);
+    const porAncho = 2.4 / (2 * tanMitadFov * camara.aspect);
+    camara.position.z = Math.max(porAlto, porAncho);
+  } else {
+    camara.position.z = 7;
+  }
+  altoVisible = 2 * camara.position.z * tanMitadFov;
   camara.updateProjectionMatrix();
 }
 window.addEventListener('resize', ajustarTamano);
@@ -181,7 +198,9 @@ function dibujar(ahora) {
 
   // Final (último 25 %): las otras dos botellas entran desde los costados
   const f = reducirMovimiento ? (p >= 0.75 ? 1 : 0) : salida(THREE.MathUtils.clamp((p - 0.75) / 0.2, 0, 1));
-  const separacion = esCelular ? 0.74 : 1.0;
+  // Distancia entre centros. En vertical se achican (escala 0.8): 0.95 × 0.8 = 0.76,
+  // un poco más que el ancho de una botella achicada (0.74 × 0.8 = 0.59), así no se enciman.
+  const separacion = esCelular ? 0.95 : 1.0;
   izquierda.botella.visible = derecha.botella.visible = f > 0.001;
   izquierda.botella.position.x = THREE.MathUtils.lerp(-4, -separacion, f);
   derecha.botella.position.x = THREE.MathUtils.lerp(4, separacion, f);
@@ -191,7 +210,8 @@ function dibujar(ahora) {
   // En computadora el texto está a la izquierda: al final corremos el grupo a la derecha
   // para que las tres botellas no lo tapen. En celular el texto va abajo: subimos el grupo.
   grupo.position.x = esCelular ? 0 : f * 0.9;
-  grupo.position.y = esCelular ? 0.35 : 0;
+  // En vertical subimos la botella un 7.5 % del alto visible: deja la parte de abajo para el texto
+  grupo.position.y = esCelular ? altoVisible * 0.075 : 0;
   grupo.scale.setScalar(1 - f * (esCelular ? 0.2 : 0.12));
 
   // Inclinación hacia el mouse (muy sutil: unos pocos grados)

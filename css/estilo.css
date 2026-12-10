@@ -102,7 +102,7 @@ header, main { position: relative; z-index: 1; }
   position: absolute;
   left: clamp(24px, 8vw, 128px);
   top: 50%;
-  width: min(360px, 80vw);
+  width: min(clamp(360px, 42vmin, 460px), 80vw);
   /* Estado "fuera": invisible y 20 px más abajo, listo para entrar */
   opacity: 0;
   transform: translateY(calc(-50% + 20px));
@@ -123,8 +123,11 @@ header, main { position: relative; z-index: 1; }
   pointer-events: auto;
 }
 
+/* Tamaños fluidos: clamp(mínimo, ideal, máximo).
+   "vmin" = 1 % del lado MÁS CORTO de la pantalla. Así el texto crece igual en una tablet
+   parada que acostada, y nunca baja del mínimo (celular) ni pasa del máximo (monitor). */
 .etiqueta-sabor {
-  font-size: 14px;
+  font-size: clamp(14px, 1.9vmin, 18px);
   letter-spacing: 0.15em;
   text-transform: uppercase;
   color: var(--acento);        /* el único toque de color del bloque */
@@ -134,7 +137,7 @@ header, main { position: relative; z-index: 1; }
 .capitulo h2 {
   margin-top: 16px;
   font-family: var(--titulo);
-  font-size: clamp(28px, 4vw, 44px);
+  font-size: clamp(28px, 6vmin, 56px);
   line-height: 1.1;
   letter-spacing: -0.02em;
 }
@@ -142,6 +145,7 @@ header, main { position: relative; z-index: 1; }
 .capitulo p {
   margin-top: 16px;
   color: var(--texto-2);
+  font-size: clamp(16px, 2.3vmin, 20px);
 }
 
 .boton {
@@ -194,8 +198,11 @@ header, main { position: relative; z-index: 1; }
   text-align: center;
 }
 
-/* Celular: el texto va abajo y la botella queda arriba */
-@media (max-width: 700px) {
+/* PANTALLA VERTICAL (celular o tablet parada): el texto va abajo y la botella arriba.
+   Decidimos por la FORMA de la pantalla, no por su ancho: "max-aspect-ratio: 4/5" significa
+   "más alta que ancha en proporción 4:5". main.js usa exactamente la misma regla (ancho/alto < 0.8),
+   así el CSS y el 3D siempre se ponen de acuerdo. */
+@media (max-aspect-ratio: 4/5) {
   .capitulo {
     top: auto;
     bottom: 48px;
@@ -215,6 +222,6 @@ header, main { position: relative; z-index: 1; }
   .baja { animation: none; }
   .capitulo, .capitulo.saliendo, .capitulo.activo { transform: translateY(-50%); }
 }
-@media (prefers-reduced-motion: reduce) and (max-width: 700px) {
+@media (prefers-reduced-motion: reduce) and (max-aspect-ratio: 4/5) {
   .capitulo, .capitulo.saliendo, .capitulo.activo { transform: none; }
 }

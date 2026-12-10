@@ -72,11 +72,18 @@ function crearGotas(tamano = 512, cantidad = 420) {
   }
   const tex = new THREE.DataTexture(datos, tamano, tamano);
   tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
-  tex.repeat.set(3, 2);
+  tex.repeat.set(3, 3);
   tex.needsUpdate = true;
   return tex;
 }
+// Para que las gotas sean REDONDAS, cada repetición de la textura debe medir lo mismo
+// de ancho que de alto sobre la superficie:
+//  - Vidrio: rodea ~2.3 de circunferencia y su perfil mide ~2.4 de largo → 3 × 3 repeticiones.
+//  - Etiqueta: misma circunferencia, pero solo 0.5 de alto → 3 a lo ancho y 0.5 / (2.35 / 3) ≈ 0.64 a lo alto.
+// clone() reutiliza la misma imagen: solo cambia cómo se repite (no gasta memoria extra).
 const GOTAS = crearGotas();
+const GOTAS_ETIQUETA = GOTAS.clone();
+GOTAS_ETIQUETA.repeat.set(3, 0.64);
 
 // La etiqueta: un <canvas> de 2D que dibujamos con texto y formas,
 // y que después Three.js "envuelve" alrededor del cuerpo.
@@ -203,7 +210,7 @@ function crearBandaEtiqueta(sabor) {
     roughness: 0.5,
     clearcoat: 1,
     clearcoatRoughness: 0.1,
-    clearcoatNormalMap: GOTAS,
+    clearcoatNormalMap: GOTAS_ETIQUETA,
     clearcoatNormalScale: new THREE.Vector2(0.5, 0.5),
   });
   const banda = new THREE.Mesh(geo, mat);

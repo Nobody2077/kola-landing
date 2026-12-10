@@ -76,9 +76,22 @@ vacío es parte del diseño: una página "premium" respira.
 - **Liviano:** sin modelos descargados. La botella se construye por código (`LatheGeometry`).
 - **Celular primero:** si el celular va lento, se baja la resolución antes de quitar efectos.
 
+## Pantallas: celular, tablet y computadora
+
+- **El diseño se elige por la FORMA de la pantalla, no por su ancho:** vertical (`ancho / alto < 0.8`) →
+  botella arriba y texto abajo; horizontal → texto a la izquierda y botella al centro.
+- **CSS y JavaScript usan la misma regla** (`@media (max-aspect-ratio: 4/5)` y `aspect < 0.8`). Si cada uno
+  decide distinto, el texto termina encima de la botella. *Lección aprendida en la tablet (711 px CSS de ancho,
+  justo encima del antiguo corte de 700 px).*
+- **Los textos crecen con la pantalla** usando `clamp(mínimo, vmin, máximo)`. `vmin` = 1 % del lado más corto:
+  crece igual en vertical que en horizontal.
+- **La cámara se calcula, no se adivina:** en vertical, la distancia hace que la botella ocupe ~56 % del alto y
+  que las 3 del final quepan a lo ancho.
+
 ## Revisión (cada paso)
 
-- Captura en computadora (1440×900) y en celular (390×844).
+- Captura en computadora (1440×900), tablet vertical (711×1018), tablet horizontal (1138×610) y
+  celular (390×844). **Y en un dispositivo real** antes de dar algo por terminado.
 - ¿Se lee el texto sobre la botella? ¿El contraste es suficiente?
 - ¿Va fluido? ¿Hay errores en la consola?
 - ¿Algo se ve "genérico"? Si es así, ¿qué regla de este archivo falta?
